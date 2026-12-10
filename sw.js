@@ -11,9 +11,9 @@ const CORE_ASSETS = [
   './style.css',
   './script.js',
   './manifest.json',
-  './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
+  './icon/icon.svg',
+  './icon/icon-192.png',
+  './icon/icon-512.png',
 ];
 
 // Tahap Install: Pre-cache aset lokal utama
