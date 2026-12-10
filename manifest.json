@@ -1,0 +1,21 @@
+{
+  "name": "REPLOG — Personal Workout Journal",
+  "short_name": "REPLOG",
+  "description": "Jurnal olahraga digital pribadi untuk mencatat set, repetisi, durasi, dan progres latihan secara manual.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#101310",
+  "theme_color": "#101310",
+  "lang": "id",
+  "categories": ["fitness", "health", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

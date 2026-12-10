@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#101310" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="REPLOG" />
+  <meta
+    name="description"
+    content="REPLOG — Jurnal olahraga digital pribadi untuk mencatat set, repetisi, durasi, dan progres latihan secara manual."
+  />
+
+  <title>REPLOG — Personal Workout Journal</title>
+
+  <!-- PWA Manifest & Icons -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+
+  <!-- Google Fonts: Outfit & DM Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Outfit:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Stylesheet Utama -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Lucide Icons & Chart.js CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- Ambient Glow Background -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow-orb glow-orb--top"></div>
+    <div class="glow-orb glow-orb--bottom"></div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Universal Confirmation Modal -->
+  <div
+    id="confirm-modal"
+    class="modal-backdrop"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirm-modal-title"
+    hidden
+  >
+    <div class="modal-card glass-panel">
+      <div id="confirm-modal-icon-box" class="modal-card__icon">
+        <i data-lucide="alert-triangle"></i>
+      </div>
+      <h2 id="confirm-modal-title" class="modal-card__title">Konfirmasi</h2>
+      <p id="confirm-modal-desc" class="modal-card__desc">
+        Apakah kamu yakin ingin melanjutkan tindakan ini?
+      </p>
+      <div class="modal-card__actions">
+        <button type="button" id="btn-cancel-modal" class="btn-secondary">Batal</button>
+        <button type="button" id="btn-confirm-modal" class="btn-danger">
+          <span>Ya, Lanjutkan</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR NAVIGATION (DESKTOP) ==================== -->
+    <aside class="sidebar glass-panel" aria-label="Navigasi Utama">
+      <div class="brand">
+        <div class="brand__logo">
+          <i data-lucide="dumbbell"></i>
+        </div>
+        <div class="brand__text">
+          <span class="brand__name">REPLOG</span>
+          <span class="brand__tagline">Personal Workout Journal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar__nav">
+        <span class="nav-label">MENU UTAMA</span>
+
+        <button type="button" class="nav-item is-active" data-nav="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="add-journal">
+          <i data-lucide="plus-circle"></i>
+          <span>Catat Latihan</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="my-journal">
+          <i data-lucide="book-open"></i>
+          <span>Jurnal Saya</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="calendar">
+          <i data-lucide="calendar-days"></i>
+          <span>Kalender</span>
+        </button>
+
+        <button type="button" class="nav-item" data-nav="statistics">
+          <i data-lucide="bar-chart-3"></i>
+          <span>Statistik</span>
+        </button>
+
+        <span class="nav-label nav-label--spaced">PENGATURAN</span>
+
+        <button type="button" class="nav-item" data-nav="data-management">
+          <i data-lucide="database"></i>
+          <span>Data & Backup</span>
+        </button>
+
+        <button type="button" id="btn-install-pwa-sidebar" class="nav-item nav-item--install" hidden>
+          <i data-lucide="download-cloud"></i>
+          <span>Install Aplikasi</span>
+        </button>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="storage-badge">
+          <span class="status-dot"></span>
+          <span id="storage-status-text">Tersimpan (0 Jurnal)</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="top-header glass-panel">
+        <div class="header__left">
+          <div class="mobile-brand">
+            <div class="brand__logo brand__logo--sm">
+              <i data-lucide="dumbbell"></i>
+            </div>
+            <span class="brand__name">REPLOG</span>
+          </div>
+
+          <div class="page-heading">
+            <h1 id="page-title" class="page-heading__title">Dashboard</h1>
+            <p id="page-subtitle" class="page-heading__subtitle">
+              Ringkasan progres latihan pribadimu
+            </p>
+          </div>
+        </div>
+
+        <div class="header__right">
+          <div id="current-date-display" class="date-pill" title="Tanggal Hari Ini">
+            <i data-lucide="calendar"></i>
+            <span>Memuat tanggal...</span>
+          </div>
+
+          <button
+            type="button"
+            class="icon-btn mobile-only-btn"
+            data-nav="data-management"
+            aria-label="Data dan Backup"
+            title="Data & Backup"
+          >
+            <i data-lucide="database"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Views Container -->
+      <main id="main-content">
+        <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view-section is-active" aria-label="Dashboard">
+          <div class="stats-grid">
+            <article class="stat-card glass-panel">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Total Hari Latihan</span>
+                <div class="stat-card__icon">
+                  <i data-lucide="flame"></i>
+                </div>
+              </div>
+              <div class="stat-card__value">
+                <span id="dash-total-days">0</span> <span class="stat-card__unit">Hari</span>
+              </div>
+              <p class="stat-card__meta">Konsistensi sesi latihan tercatat</p>
+            </article>
+
+            <article class="stat-card glass-panel">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Total Olahraga</span>
+                <div class="stat-card__icon">
+                  <i data-lucide="dumbbell"></i>
+                </div>
+              </div>
+              <div class="stat-card__value">
+                <span id="dash-total-exercises">0</span> <span class="stat-card__unit">Sesi</span>
+              </div>
+              <p class="stat-card__meta">Akumulasi aktivitas olahraga</p>
+            </article>
+
+            <article class="stat-card glass-panel">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Total Durasi</span>
+                <div class="stat-card__icon">
+                  <i data-lucide="timer"></i>
+                </div>
+              </div>
+              <div class="stat-card__value">
+                <span id="dash-total-duration">0</span> <span class="stat-card__unit">Mnt</span>
+              </div>
+              <p class="stat-card__meta">Total waktu aktif berolahraga</p>
+            </article>
+
+            <article class="stat-card glass-panel">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Jurnal Terakhir</span>
+                <div class="stat-card__icon">
+                  <i data-lucide="history"></i>
+                </div>
+              </div>
+              <div id="dash-last-journal" class="stat-card__value stat-card__value--sm">
+                Belum Ada
+              </div>
+              <p id="dash-last-journal-meta" class="stat-card__meta">Mulai catatan pertamamu</p>
+            </article>
+          </div>
+
+          <div class="dashboard-main-grid">
+            <article class="glass-panel section-card">
+              <div class="section-card__header">
+                <div>
+                  <h2 class="section-card__title">Jurnal Terbaru</h2>
+                  <p class="section-card__desc">2 sesi latihan terakhir yang kamu catat</p>
+                </div>
+                <button type="button" class="btn-ghost" data-nav="my-journal">
+                  <span>Lihat Semua</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+
+              <div id="dashboard-recent-list"></div>
+            </article>
+
+            <article class="glass-panel section-card">
+              <div class="section-card__header">
+                <div>
+                  <h2 class="section-card__title">Aktivitas 7 Hari Terakhir</h2>
+                  <p class="section-card__desc">Volume repetisi harian</p>
+                </div>
+                <button type="button" class="btn-ghost" data-nav="statistics">
+                  <span>Statistik</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+
+              <div id="dashboard-chart-area"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: ADD / EDIT JOURNAL ==================== -->
+        <section id="view-add-journal" class="view-section" aria-label="Catat Latihan">
+          <form id="journal-form" class="journal-form" novalidate>
+            <div id="edit-mode-banner" class="edit-banner" hidden>
+              <div class="edit-banner__info">
+                <i data-lucide="pencil"></i>
+                <div>
+                  <strong id="edit-banner-title">Mengedit Jurnal</strong>
+                  <span>Kamu sedang memperbarui catatan latihan tanpa mengubah nomor harinya.</span>
+                </div>
+              </div>
+              <button type="button" id="btn-cancel-edit" class="btn-secondary">
+                <i data-lucide="x"></i>
+                <span>Batal Edit</span>
+              </button>
+            </div>
+
+            <div class="glass-panel section-card">
+              <div class="form-top-bar">
+                <div class="day-badge-box">
+                  <span class="day-badge-box__label">NOMOR URUT JURNAL</span>
+                  <div class="day-badge-box__value">
+                    <i data-lucide="award"></i>
+                    <span id="form-day-number">Hari 1</span>
+                  </div>
+                </div>
+                <p class="day-badge-box__hint">
+                  Nomor hari otomatis berdasarkan urutan jurnal dibuat dan tetap konsisten meski tanggal diedit.
+                </p>
+              </div>
+
+              <div id="form-error-box" class="form-error-box" role="alert" hidden></div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="journal-date" class="form-label">
+                    Tanggal Latihan <span class="required-mark">*</span>
+                  </label>
+                  <input
+                    type="date"
+                    id="journal-date"
+                    name="journalDate"
+                    class="form-input"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="journal-note" class="form-label">
+                    Catatan Sesi <span class="optional-tag">(Opsional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    id="journal-note"
+                    name="journalNote"
+                    class="form-input"
+                    placeholder="Contoh: Latihan pagi di rumah, fokus tubuh bagian atas"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="exercises-toolbar">
+              <div>
+                <h2 class="exercises-toolbar__title">Daftar Aktivitas Olahraga</h2>
+                <p class="exercises-toolbar__subtitle">
+                  Tambahkan satu atau lebih jenis olahraga dalam sesi latihan ini
+                </p>
+              </div>
+              <button type="button" id="btn-add-exercise" class="btn-secondary">
+                <i data-lucide="plus"></i>
+                <span>Tambah Olahraga</span>
+              </button>
+            </div>
+
+            <div id="exercises-container" class="exercises-list"></div>
+
+            <div class="form-actions glass-panel">
+              <button type="button" id="btn-reset-form" class="btn-secondary">
+                <i data-lucide="rotate-ccw"></i>
+                <span>Reset Form</span>
+              </button>
+              <button type="submit" class="btn-primary btn-submit-journal">
+                <i data-lucide="check-circle-2"></i>
+                <span id="btn-submit-text">Simpan Jurnal Hari 1</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================== VIEW 3: MY JOURNAL ==================== -->
+        <section id="view-my-journal" class="view-section" aria-label="Daftar Jurnal Saya">
+          <div class="journal-list-header">
+            <div>
+              <h2 class="section-card__title">Riwayat Jurnal Latihan</h2>
+              <p class="section-card__desc">
+                Menampilkan <span id="journal-count-label">0 jurnal</span> tersimpan secara lokal
+              </p>
+            </div>
+            <button type="button" class="btn-primary" data-nav="add-journal">
+              <i data-lucide="plus"></i>
+              <span>Catat Baru</span>
+            </button>
+          </div>
+
+          <div id="journal-filter-bar" class="filter-bar glass-panel">
+            <div class="search-input-wrap">
+              <i data-lucide="search"></i>
+              <input
+                type="search"
+                id="journal-search"
+                class="form-input search-input"
+                placeholder="Cari olahraga (Push-up), Hari 1, atau catatan..."
+                aria-label="Cari jurnal latihan"
+              />
+            </div>
+
+            <div class="filter-controls">
+              <select id="filter-mode" class="form-select" aria-label="Filter metode set">
+                <option value="all">Semua Mode Set</option>
+                <option value="simple">Simple Mode</option>
+                <option value="detailed">Detailed Mode</option>
+              </select>
+
+              <select id="filter-month" class="form-select" aria-label="Filter bulan latihan">
+                <option value="all">Semua Bulan</option>
+              </select>
+
+              <select id="filter-sort" class="form-select" aria-label="Urutkan jurnal">
+                <option value="asc">Urutan: Hari 1 → Terbaru</option>
+                <option value="desc">Urutan: Terbaru → Hari 1</option>
+              </select>
+
+              <button type="button" id="btn-clear-filters" class="btn-secondary btn-clear-filter" hidden>
+                <i data-lucide="rotate-ccw"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="my-journal-list" class="journal-cards-stack"></div>
+        </section>
+
+        <!-- ==================== VIEW 4: CALENDAR ==================== -->
+        <section id="view-calendar" class="view-section" aria-label="Kalender Latihan">
+          <div class="calendar-layout">
+            <article class="glass-panel section-card calendar-panel">
+              <div class="calendar-header">
+                <div>
+                  <h2 id="calendar-month-year" class="section-card__title">Memuat Bulan...</h2>
+                  <p id="calendar-month-summary" class="section-card__desc">0 hari aktif bulan ini</p>
+                </div>
+
+                <div class="calendar-nav-btns">
+                  <button
+                    type="button"
+                    id="btn-cal-prev"
+                    class="icon-btn"
+                    aria-label="Bulan sebelumnya"
+                    title="Bulan Sebelumnya"
+                  >
+                    <i data-lucide="chevron-left"></i>
+                  </button>
+                  <button type="button" id="btn-cal-today" class="btn-secondary btn-cal-today">
+                    Hari Ini
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-cal-next"
+                    class="icon-btn"
+                    aria-label="Bulan berikutnya"
+                    title="Bulan Berikutnya"
+                  >
+                    <i data-lucide="chevron-right"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Sen</span>
+                <span>Sel</span>
+                <span>Rab</span>
+                <span>Kam</span>
+                <span>Jum</span>
+                <span>Sab</span>
+                <span>Min</span>
+              </div>
+
+              <div id="calendar-days-grid" class="calendar-days-grid" role="grid"></div>
+
+              <div class="calendar-legend">
+                <span class="legend-item">
+                  <span class="legend-dot legend-dot--active"></span>
+                  Ada Jurnal Latihan
+                </span>
+                <span class="legend-item">
+                  <span class="legend-dot legend-dot--today"></span>
+                  Hari Ini
+                </span>
+              </div>
+            </article>
+
+            <article class="glass-panel section-card calendar-detail-panel">
+              <div class="section-card__header">
+                <div>
+                  <span class="period-badge">TANGGAL TERPILIH</span>
+                  <h2 id="calendar-selected-date-title" class="section-card__title">-</h2>
+                  <p id="calendar-selected-date-subtitle" class="section-card__desc">
+                    Klik tanggal pada kalender untuk melihat aktivitas
+                  </p>
+                </div>
+              </div>
+
+              <div id="calendar-selected-journals"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: STATISTICS ==================== -->
+        <section id="view-statistics" class="view-section" aria-label="Statistik Latihan">
+          <div class="stats-grid">
+            <article class="stat-card glass-panel">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Total Olahraga</span>
+                <div class="stat-card__icon">
+                  <i data-lucide="dumbbell"></i>
+                </div>
+              </div>
+              <div class="stat-card__value">
+                <span id="stat-total-exercises">0</span> <span class="stat-card__unit">Sesi</span>
+              </div>
+              <p id="stat-unique-exercises" class="stat-card__meta">0 jenis gerakan berbeda</p>
+            </article>
+
+            <article class="stat-card glass-panel">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Total Set</span>
+                <div class="stat-card__icon">
+                  <i data-lucide="layers"></i>
+                </div>
+              </div>
+              <div class="stat-card__value">
+                <span id="stat-total-sets">0</span> <span class="stat-card__unit">Set</span>
+              </div>
+              <p id="stat-avg-sets" class="stat-card__meta">Rata-rata 0 set / hari</p>
+            </article>
+
+            <article class="stat-card glass-panel">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Total Repetisi</span>
+                <div class="stat-card__icon">
+                  <i data-lucide="repeat"></i>
+                </div>
+              </div>
+              <div class="stat-card__value">
+                <span id="stat-total-reps">0</span> <span class="stat-card__unit">Reps</span>
+              </div>
+              <p id="stat-avg-reps" class="stat-card__meta">Rata-rata 0 reps / hari</p>
+            </article>
+
+            <article class="stat-card glass-panel">
+              <div class="stat-card__header">
+                <span class="stat-card__label">Total Durasi & Jarak</span>
+                <div class="stat-card__icon">
+                  <i data-lucide="gauge"></i>
+                </div>
+              </div>
+              <div class="stat-card__value">
+                <span id="stat-total-duration">0</span> <span class="stat-card__unit">Mnt</span>
+              </div>
+              <p id="stat-total-distance" class="stat-card__meta">Total jarak: 0 km</p>
+            </article>
+          </div>
+
+          <article class="glass-panel section-card stats-chart-section">
+            <div class="chart-header-bar">
+              <div>
+                <h2 class="section-card__title">Grafik Progres Aktivitas</h2>
+                <p id="stats-chart-subtitle" class="section-card__desc">
+                  Volume repetisi dalam 7 hari terakhir
+                </p>
+              </div>
+
+              <div class="chart-controls">
+                <div class="segmented-control" role="group" aria-label="Pilih periode grafik">
+                  <button type="button" class="seg-btn is-active" data-chart-period="weekly">
+                    Mingguan
+                  </button>
+                  <button type="button" class="seg-btn" data-chart-period="monthly">Bulanan</button>
+                  <button type="button" class="seg-btn" data-chart-period="by-day">Per Hari</button>
+                </div>
+
+                <select
+                  id="stats-metric-select"
+                  class="form-select chart-metric-select"
+                  aria-label="Pilih metrik grafik"
+                >
+                  <option value="reps">Metrik: Total Repetisi</option>
+                  <option value="sets">Metrik: Total Set</option>
+                  <option value="duration">Metrik: Durasi (Menit)</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="stats-main-chart-container"></div>
+          </article>
+
+          <div class="stats-bottom-grid">
+            <div class="period-summaries-stack">
+              <article class="glass-panel section-card">
+                <div class="period-card__top">
+                  <div>
+                    <span class="period-badge">MINGGU INI</span>
+                    <h3 id="weekly-range-label" class="period-card__title">Senin – Minggu</h3>
+                  </div>
+                  <span id="weekly-trend-badge" class="trend-pill">0 Hari Aktif</span>
+                </div>
+
+                <div class="period-metrics-grid">
+                  <div class="period-metric">
+                    <span class="period-metric__val" id="weekly-days">0</span>
+                    <span class="period-metric__lbl">Hari Latihan</span>
+                  </div>
+                  <div class="period-metric">
+                    <span class="period-metric__val" id="weekly-sets">0</span>
+                    <span class="period-metric__lbl">Total Set</span>
+                  </div>
+                  <div class="period-metric">
+                    <span class="period-metric__val" id="weekly-reps">0</span>
+                    <span class="period-metric__lbl">Total Reps</span>
+                  </div>
+                  <div class="period-metric">
+                    <span class="period-metric__val" id="weekly-duration">0m</span>
+                    <span class="period-metric__lbl">Durasi</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="glass-panel section-card">
+                <div class="period-card__top">
+                  <div>
+                    <span class="period-badge">BULAN INI</span>
+                    <h3 id="monthly-range-label" class="period-card__title">Bulan Berjalan</h3>
+                  </div>
+                  <span id="monthly-trend-badge" class="trend-pill">0 Hari Aktif</span>
+                </div>
+
+                <div class="period-metrics-grid">
+                  <div class="period-metric">
+                    <span class="period-metric__val" id="monthly-days">0</span>
+                    <span class="period-metric__lbl">Hari Latihan</span>
+                  </div>
+                  <div class="period-metric">
+                    <span class="period-metric__val" id="monthly-sets">0</span>
+                    <span class="period-metric__lbl">Total Set</span>
+                  </div>
+                  <div class="period-metric">
+                    <span class="period-metric__val" id="monthly-reps">0</span>
+                    <span class="period-metric__lbl">Total Reps</span>
+                  </div>
+                  <div class="period-metric">
+                    <span class="period-metric__val" id="monthly-duration">0m</span>
+                    <span class="period-metric__lbl">Durasi</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <article class="glass-panel section-card">
+              <div class="section-card__header">
+                <div>
+                  <h2 class="section-card__title">Rincian Per Jenis Olahraga</h2>
+                  <p class="section-card__desc">Akumulasi performa setiap gerakan yang dicatat</p>
+                </div>
+              </div>
+
+              <div id="exercise-breakdown-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: DATA MANAGEMENT & BACKUP ==================== -->
+        <section id="view-data-management" class="view-section" aria-label="Manajemen Data dan Backup">
+          <div class="glass-panel section-card backup-overview-card">
+            <div class="backup-overview__info">
+              <div class="stat-card__icon">
+                <i data-lucide="hard-drive"></i>
+              </div>
+              <div>
+                <h2 class="section-card__title">Penyimpanan Lokal Browser (LocalStorage)</h2>
+                <p id="backup-storage-summary" class="section-card__desc">
+                  0 jurnal tersimpan • Ukuran data 0 KB
+                </p>
+              </div>
+            </div>
+            <span id="pwa-status-badge" class="badge-accent">Auto-Save Aktif</span>
+          </div>
+
+          <!-- Banner Install PWA (Muncul jika browser mendukung instalasi langsung) -->
+          <div
+            id="pwa-install-banner"
+            class="glass-panel section-card backup-overview-card pwa-install-card"
+            hidden
+          >
+            <div class="backup-overview__info">
+              <div class="stat-card__icon">
+                <i data-lucide="smartphone"></i>
+              </div>
+              <div>
+                <h3 class="section-card__title">Install REPLOG di Perangkat Ini</h3>
+                <p class="section-card__desc">
+                  Pasang ke layar utama untuk akses cepat layar penuh dan dukungan offline.
+                </p>
+              </div>
+            </div>
+            <button type="button" id="btn-install-pwa-main" class="btn-primary">
+              <i data-lucide="download-cloud"></i>
+              <span>Install Sekarang</span>
+            </button>
+          </div>
+
+          <div class="backup-grid">
+            <article class="glass-panel section-card backup-card">
+              <div class="backup-card__icon">
+                <i data-lucide="download"></i>
+              </div>
+              <h3 class="section-card__title">Export Data ke JSON</h3>
+              <p class="section-card__desc">
+                Unduh seluruh riwayat jurnal latihanmu ke dalam satu file <code>.json</code>. Simpan file ini sebagai cadangan atau untuk dipindahkan ke perangkat lain.
+              </p>
+
+              <div class="backup-card__footer">
+                <button type="button" id="btn-export-json" class="btn-primary btn-primary--full">
+                  <i data-lucide="file-down"></i>
+                  <span>Download Backup (.json)</span>
+                </button>
+              </div>
+            </article>
+
+            <article class="glass-panel section-card backup-card">
+              <div class="backup-card__icon">
+                <i data-lucide="upload"></i>
+              </div>
+              <h3 class="section-card__title">Import Data dari JSON</h3>
+              <p class="section-card__desc">
+                Pulihkan catatan latihan dari file backup <code>.json</code> REPLOG milikmu.
+              </p>
+
+              <div class="form-group">
+                <label for="import-mode-select" class="form-label">Metode Import</label>
+                <select id="import-mode-select" class="form-select">
+                  <option value="merge">Gabungkan dengan data saat ini (Aman)</option>
+                  <option value="replace">Timpa seluruh data saat ini (Restore Penuh)</option>
+                </select>
+              </div>
+
+              <input
+                type="file"
+                id="import-json-input"
+                accept=".json,application/json"
+                hidden
+              />
+
+              <div class="backup-card__footer">
+                <button type="button" id="btn-trigger-import" class="btn-secondary btn-primary--full">
+                  <i data-lucide="file-up"></i>
+                  <span>Pilih File Backup (.json)</span>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <article class="glass-panel section-card danger-zone-card">
+            <div>
+              <h3 class="section-card__title">Reset Penyimpanan Lokal</h3>
+              <p class="section-card__desc">
+                Menghapus seluruh jurnal dari browser ini dan mengembalikan penomoran ke <strong>Hari 1</strong>. Pastikan kamu sudah melakukan Export terlebih dahulu.
+              </p>
+            </div>
+            <button type="button" id="btn-reset-all-data" class="btn-danger-ghost">
+              <i data-lucide="trash-2"></i>
+              <span>Hapus Semua Data</span>
+            </button>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- ==================== BOTTOM NAVIGATION (MOBILE) ==================== -->
+    <nav class="bottom-nav glass-panel" aria-label="Navigasi Bawah Mobile">
+      <button type="button" class="bottom-nav__item is-active" data-nav="dashboard">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Dashboard</span>
+      </button>
+
+      <button type="button" class="bottom-nav__item" data-nav="my-journal">
+        <i data-lucide="book-open"></i>
+        <span>Jurnal</span>
+      </button>
+
+      <button
+        type="button"
+        class="bottom-nav__item bottom-nav__item--fab"
+        data-nav="add-journal"
+        aria-label="Catat Latihan Baru"
+      >
+        <div class="fab-circle">
+          <i data-lucide="plus"></i>
+        </div>
+        <span>Catat</span>
+      </button>
+
+      <button type="button" class="bottom-nav__item" data-nav="calendar">
+        <i data-lucide="calendar-days"></i>
+        <span>Kalender</span>
+      </button>
+
+      <button type="button" class="bottom-nav__item" data-nav="statistics">
+        <i data-lucide="bar-chart-3"></i>
+        <span>Statistik</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- JavaScript Utama -->
+  <script src="script.js"></script>
+</body>
+</html>
