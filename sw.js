@@ -3,7 +3,7 @@
  * Menyimpan aset inti aplikasi ke Cache Storage agar dapat berjalan offline.
  */
 
-const CACHE_NAME = 'replog-static-v1';
+const CACHE_NAME = 'replog-static-v2';
 
 const CORE_ASSETS = [
   './',
@@ -12,6 +12,8 @@ const CORE_ASSETS = [
   './script.js',
   './manifest.json',
   './icons/icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
 ];
 
 // Tahap Install: Pre-cache aset lokal utama
