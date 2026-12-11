@@ -38,6 +38,7 @@ const appState = {
   currentView: 'dashboard',
   journals: [],
   editingJournalId: null,
+  formSessionType: 'workout',
   formExercises: [],
   filters: {
     search: '',
@@ -336,6 +337,7 @@ function createDefaultExerciseItem() {
 function resetJournalFormState() {
   appState.editingJournalId = null;
   appState.formExercises = [createDefaultExerciseItem()];
+  setFormSessionType('workout');
 
   const dateInput = document.getElementById('journal-date');
   const noteInput = document.getElementById('journal-note');
@@ -348,6 +350,34 @@ function resetJournalFormState() {
   hideFormError();
   updateFormDayIndicator();
   renderFormExercises();
+}
+
+function setFormSessionType(type) {
+  appState.formSessionType = type === 'rest' ? 'rest' : 'workout';
+  const isRest = appState.formSessionType === 'rest';
+
+  // Ubah status aktif pada tombol Sesi Latihan / Rest Day
+  document.querySelectorAll('[data-session-type]').forEach((btn) => {
+    btn.classList.toggle(
+      'is-active',
+      btn.getAttribute('data-session-type') === appState.formSessionType
+    );
+  });
+
+  // Sembunyikan bagian input olahraga kalau sedang memilih Rest Day
+  const toolbar = document.querySelector('.exercises-toolbar');
+  const container = document.getElementById('exercises-container');
+  const noteInput = document.getElementById('journal-note');
+
+  if (toolbar) toolbar.hidden = isRest;
+  if (container) container.hidden = isRest;
+
+  // Ubah contoh placeholder catatan sesuai mode
+  if (noteInput) {
+    noteInput.placeholder = isRest
+      ? 'Contoh: Istirahat total, otot masih pegal, fokus tidur & hidrasi'
+      : 'Contoh: Latihan pagi di rumah, fokus tubuh bagian atas';
+  }
 }
 
 function updateFormDayIndicator() {
@@ -374,6 +404,7 @@ function startEditJournal(journalId) {
   if (!target) return;
 
   appState.editingJournalId = target.id;
+  setFormSessionType(target.sessionType || 'workout');
   appState.formExercises = target.exercises.map((ex) => ({
     id: ex.id || generateId('ex'),
     name: ex.name,
@@ -422,6 +453,13 @@ function setupJournalForm() {
   const resetBtn = document.getElementById('btn-reset-form');
   const cancelEditBtn = document.getElementById('btn-cancel-edit');
   const container = document.getElementById('exercises-container');
+
+  document.querySelectorAll('[data-session-type]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const type = btn.getAttribute('data-session-type');
+      setFormSessionType(type);
+    });
+  });
 
   if (addExBtn) {
     addExBtn.addEventListener('click', () => {
@@ -515,7 +553,7 @@ function setupJournalForm() {
       }
     });
   }
-
+  
   if (form) {
     form.addEventListener('submit', handleJournalSubmit);
   }
@@ -741,82 +779,88 @@ function handleJournalSubmit(event) {
     return;
   }
 
-  if (appState.formExercises.length === 0) {
-    showFormError('Minimal harus ada satu aktivitas olahraga.');
-    return;
-  }
-
+  const isRestDay = appState.formSessionType === 'rest';
   const cleanedExercises = [];
 
-  for (let i = 0; i < appState.formExercises.length; i++) {
-    const rawEx = appState.formExercises[i];
-    const exName = String(rawEx.name || '').trim();
-
-    if (!exName) {
-      showFormError(`Nama olahraga pada item #${i + 1} wajib diisi.`);
+  // Validasi daftar olahraga HANYA berjalan jika bukan Rest Day
+  if (!isRestDay) {
+    if (appState.formExercises.length === 0) {
+      showFormError('Minimal harus ada satu aktivitas olahraga.');
       return;
     }
 
-    if (rawEx.setMode === 'simple') {
-      const sets = Number(rawEx.simpleSets);
-      const reps = Number(rawEx.simpleReps || 0);
-      const weight =
-        rawEx.simpleWeight !== '' && rawEx.simpleWeight !== null
-          ? Number(rawEx.simpleWeight)
-          : '';
+    for (let i = 0; i < appState.formExercises.length; i++) {
+      const rawEx = appState.formExercises[i];
+      const exName = String(rawEx.name || '').trim();
 
-      if (!Number.isFinite(sets) || sets < 1) {
-        showFormError(`Jumlah set pada "${exName}" minimal 1.`);
+      if (!exName) {
+        showFormError(`Nama olahraga pada item #${i + 1} wajib diisi.`);
         return;
       }
 
-      cleanedExercises.push({
-        id: rawEx.id || generateId('ex'),
-        name: exName,
-        setMode: 'simple',
-        simpleSets: Math.round(sets),
-        simpleReps: Math.max(0, Math.round(reps)),
-        simpleWeight: weight !== '' ? Math.max(0, weight) : '',
-        detailedSets: [],
-        duration: Math.max(0, Number(rawEx.duration) || 0),
-        distance: Math.max(0, Number(rawEx.distance) || 0),
-        note: String(rawEx.note || '').trim(),
-      });
-    } else {
-      if (!Array.isArray(rawEx.detailedSets) || rawEx.detailedSets.length === 0) {
-        showFormError(`Minimal harus ada 1 set pada "${exName}".`);
-        return;
+      if (rawEx.setMode === 'simple') {
+        const sets = Number(rawEx.simpleSets);
+        const reps = Number(rawEx.simpleReps || 0);
+        const weight =
+          rawEx.simpleWeight !== '' && rawEx.simpleWeight !== null
+            ? Number(rawEx.simpleWeight)
+            : '';
+
+        if (!Number.isFinite(sets) || sets < 1) {
+          showFormError(`Jumlah set pada "${exName}" minimal 1.`);
+          return;
+        }
+
+        cleanedExercises.push({
+          id: rawEx.id || generateId('ex'),
+          name: exName,
+          setMode: 'simple',
+          simpleSets: Math.round(sets),
+          simpleReps: Math.max(0, Math.round(reps)),
+          simpleWeight: weight !== '' ? Math.max(0, weight) : '',
+          detailedSets: [],
+          duration: Math.max(0, Number(rawEx.duration) || 0),
+          distance: Math.max(0, Number(rawEx.distance) || 0),
+          note: String(rawEx.note || '').trim(),
+        });
+      } else {
+        if (!Array.isArray(rawEx.detailedSets) || rawEx.detailedSets.length === 0) {
+          showFormError(`Minimal harus ada 1 set pada "${exName}".`);
+          return;
+        }
+
+        const cleanedSets = rawEx.detailedSets.map((s) => ({
+          reps: Math.max(0, Math.round(Number(s.reps) || 0)),
+          weight:
+            s.weight !== '' && s.weight !== null && s.weight !== undefined
+              ? Math.max(0, Number(s.weight) || 0)
+              : '',
+        }));
+
+        cleanedExercises.push({
+          id: rawEx.id || generateId('ex'),
+          name: exName,
+          setMode: 'detailed',
+          simpleSets: cleanedSets.length,
+          simpleReps: 0,
+          simpleWeight: '',
+          detailedSets: cleanedSets,
+          duration: Math.max(0, Number(rawEx.duration) || 0),
+          distance: Math.max(0, Number(rawEx.distance) || 0),
+          note: String(rawEx.note || '').trim(),
+        });
       }
-
-      const cleanedSets = rawEx.detailedSets.map((s) => ({
-        reps: Math.max(0, Math.round(Number(s.reps) || 0)),
-        weight:
-          s.weight !== '' && s.weight !== null && s.weight !== undefined
-            ? Math.max(0, Number(s.weight) || 0)
-            : '',
-      }));
-
-      cleanedExercises.push({
-        id: rawEx.id || generateId('ex'),
-        name: exName,
-        setMode: 'detailed',
-        simpleSets: cleanedSets.length,
-        simpleReps: 0,
-        simpleWeight: '',
-        detailedSets: cleanedSets,
-        duration: Math.max(0, Number(rawEx.duration) || 0),
-        distance: Math.max(0, Number(rawEx.distance) || 0),
-        note: String(rawEx.note || '').trim(),
-      });
     }
   }
 
+  // Simpan perubahan (Mode Edit) atau Buat Jurnal Baru
   if (appState.editingJournalId) {
     const idx = appState.journals.findIndex((j) => j.id === appState.editingJournalId);
     if (idx !== -1) {
       const existing = appState.journals[idx];
       appState.journals[idx] = {
         ...existing,
+        sessionType: isRestDay ? 'rest' : 'workout',
         date: dateVal,
         note: noteVal,
         exercises: cleanedExercises,
@@ -834,6 +878,7 @@ function handleJournalSubmit(event) {
     const newJournal = {
       id: generateId('jrn'),
       dayNumber: newDayNumber,
+      sessionType: isRestDay ? 'rest' : 'workout',
       date: dateVal,
       note: noteVal,
       exercises: cleanedExercises,
@@ -845,7 +890,12 @@ function handleJournalSubmit(event) {
     saveJournalsToStorage();
     resetJournalFormState();
     refreshAllViews();
-    showToast(`Jurnal Hari ${newDayNumber} berhasil disimpan!`, 'success');
+    showToast(
+      isRestDay
+        ? `Rest Day (Hari ${newDayNumber}) berhasil dicatat!`
+        : `Jurnal Hari ${newDayNumber} berhasil disimpan!`,
+      'success'
+    );
     navigateTo('my-journal');
   }
 }
@@ -907,7 +957,9 @@ function computeOverallStats(journals) {
   const uniqueNames = new Set();
   const totals = journals.reduce(
     (acc, journal) => {
-      acc.days += 1;
+      if (journal.sessionType !== 'rest') {
+        acc.days += 1;
+      }
       (journal.exercises || []).forEach((ex) => {
         if (ex.name) uniqueNames.add(ex.name.trim().toLowerCase());
         const t = getExerciseTotals(ex);
@@ -999,55 +1051,81 @@ function renderDashboard() {
 }
 
 function buildJournalCardHTML(journal, showActions = true) {
+  const isRest = journal.sessionType === 'rest';
   const totals = getJournalTotals(journal);
 
-  const exercisesHTML = (journal.exercises || [])
-    .map((ex) => {
-      const isDetailed = ex.setMode === 'detailed';
-      const setDisplayHTML = isDetailed
-        ? `
-          <div class="detailed-badges">
-            ${(ex.detailedSets || [])
-              .map(
-                (s, idx) =>
-                  `<span class="detailed-badge">Set ${idx + 1}: <strong>${s.reps}</strong> reps${
-                    s.weight !== '' && s.weight > 0 ? ` (${s.weight} kg)` : ''
-                  }</span>`
-              )
-              .join('')}
-          </div>
-        `
-        : `
-          <div class="journal-ex-item__sets">
-            <strong>${ex.simpleSets} Set</strong> × <strong>${ex.simpleReps} Reps</strong>
-            ${ex.simpleWeight !== '' && ex.simpleWeight > 0 ? ` • <strong>${ex.simpleWeight} kg</strong>` : ''}
-          </div>
-        `;
+  const exercisesHTML = isRest
+    ? `
+      <div class="rest-day-banner">
+        <i data-lucide="battery-charging"></i>
+        <span>Hari istirahat tercatat untuk pemulihan fisik dan otot.</span>
+      </div>
+    `
+    : (journal.exercises || [])
+        .map((ex) => {
+          const isDetailed = ex.setMode === 'detailed';
+          const setDisplayHTML = isDetailed
+            ? `
+              <div class="detailed-badges">
+                ${(ex.detailedSets || [])
+                  .map(
+                    (s, idx) =>
+                      `<span class="detailed-badge">Set ${idx + 1}: <strong>${s.reps}</strong> reps${
+                        s.weight !== '' && s.weight > 0 ? ` (${s.weight} kg)` : ''
+                      }</span>`
+                  )
+                  .join('')}
+              </div>
+            `
+            : `
+              <div class="journal-ex-item__sets">
+                <strong>${ex.simpleSets} Set</strong> × <strong>${ex.simpleReps} Reps</strong>
+                ${ex.simpleWeight !== '' && ex.simpleWeight > 0 ? ` • <strong>${ex.simpleWeight} kg</strong>` : ''}
+              </div>
+            `;
 
-      const extraMetrics = [];
-      if (ex.duration > 0) extraMetrics.push(`⏱ ${ex.duration} menit`);
-      if (ex.distance > 0) extraMetrics.push(`📍 ${ex.distance} km`);
+          const extraMetrics = [];
+          if (ex.duration > 0) extraMetrics.push(`⏱ ${ex.duration} menit`);
+          if (ex.distance > 0) extraMetrics.push(`📍 ${ex.distance} km`);
 
-      return `
-        <div class="journal-ex-item">
-          <div class="journal-ex-item__top">
-            <span class="journal-ex-item__name">${escapeHtml(ex.name)}</span>
-            <span class="mode-tag">${isDetailed ? 'Detailed' : 'Simple'}</span>
-          </div>
-          ${setDisplayHTML}
-          ${
-            extraMetrics.length > 0
-              ? `<div class="journal-ex-item__metrics">${extraMetrics.join(' • ')}</div>`
-              : ''
-          }
-          ${ex.note ? `<p class="journal-ex-item__note">"${escapeHtml(ex.note)}"</p>` : ''}
-        </div>
-      `;
-    })
-    .join('');
+          return `
+            <div class="journal-ex-item">
+              <div class="journal-ex-item__top">
+                <span class="journal-ex-item__name">${escapeHtml(ex.name)}</span>
+                <span class="mode-tag">${isDetailed ? 'Detailed' : 'Simple'}</span>
+              </div>
+              ${setDisplayHTML}
+              ${
+                extraMetrics.length > 0
+                  ? `<div class="journal-ex-item__metrics">${extraMetrics.join(' • ')}</div>`
+                  : ''
+              }
+              ${ex.note ? `<p class="journal-ex-item__note">"${escapeHtml(ex.note)}"</p>` : ''}
+            </div>
+          `;
+        })
+        .join('');
+
+  const summaryPillsHTML = isRest
+    ? `<span class="meta-pill"><i data-lucide="moon"></i> Rest Day / Pemulihan</span>`
+    : `
+      <span class="meta-pill"><i data-lucide="dumbbell"></i> ${totals.exercises} Olahraga</span>
+      <span class="meta-pill"><i data-lucide="layers"></i> ${totals.sets} Set</span>
+      <span class="meta-pill"><i data-lucide="repeat"></i> ${totals.reps} Reps</span>
+      ${
+        totals.duration > 0
+          ? `<span class="meta-pill"><i data-lucide="timer"></i> ${totals.duration} Menit</span>`
+          : ''
+      }
+      ${
+        totals.distance > 0
+          ? `<span class="meta-pill"><i data-lucide="map-pin"></i> ${totals.distance} km</span>`
+          : ''
+      }
+    `;
 
   return `
-    <article class="journal-card glass-panel">
+    <article class="journal-card glass-panel ${isRest ? 'is-rest-day' : ''}">
       <div class="journal-card__top">
         <div class="journal-card__day-group">
           <span class="journal-day-pill">Hari ${journal.dayNumber}</span>
@@ -1073,26 +1151,16 @@ function buildJournalCardHTML(journal, showActions = true) {
       </div>
 
       <div class="journal-card__summary-pills">
-        <span class="meta-pill"><i data-lucide="dumbbell"></i> ${totals.exercises} Olahraga</span>
-        <span class="meta-pill"><i data-lucide="layers"></i> ${totals.sets} Set</span>
-        <span class="meta-pill"><i data-lucide="repeat"></i> ${totals.reps} Reps</span>
-        ${
-          totals.duration > 0
-            ? `<span class="meta-pill"><i data-lucide="timer"></i> ${totals.duration} Menit</span>`
-            : ''
-        }
-        ${
-          totals.distance > 0
-            ? `<span class="meta-pill"><i data-lucide="map-pin"></i> ${totals.distance} km</span>`
-            : ''
-        }
+        ${summaryPillsHTML}
       </div>
 
       ${journal.note ? `<p class="journal-card__note">${escapeHtml(journal.note)}</p>` : ''}
 
-      <div class="journal-exercises-grid">
-        ${exercisesHTML}
-      </div>
+      ${
+        isRest
+          ? exercisesHTML
+          : `<div class="journal-exercises-grid">${exercisesHTML}</div>`
+      }
     </article>
   `;
 }
@@ -1212,10 +1280,14 @@ function renderMyJournalView() {
       if (month !== 'all' && !journal.date.startsWith(month)) return false;
 
       if (mode !== 'all') {
-        const hasMode = (journal.exercises || []).some((ex) => ex.setMode === mode);
-        if (!hasMode) return false;
+        if (mode === 'rest') {
+          if (journal.sessionType !== 'rest') return false;
+        } else {
+          if (journal.sessionType === 'rest') return false;
+          const hasMode = (journal.exercises || []).some((ex) => ex.setMode === mode);
+          if (!hasMode) return false;
+        }
       }
-
       if (query) {
         const dayText = `hari ${journal.dayNumber}`;
         const noteMatch = (journal.note || '').toLowerCase().includes(query);
@@ -1373,8 +1445,9 @@ function renderCalendarView() {
 
   const prefixYM = `${year}-${String(month + 1).padStart(2, '0')}`;
   let activeDaysInMonth = 0;
-  journalsByDate.forEach((_, dateKey) => {
-    if (dateKey.startsWith(prefixYM)) activeDaysInMonth += 1;
+  journalsByDate.forEach((list, dateKey) => {
+    const hasWorkoutOnDate = list.some((j) => j.sessionType !== 'rest');
+    if (dateKey.startsWith(prefixYM) && hasWorkoutOnDate) activeDaysInMonth += 1;
   });
 
   if (monthSummaryEl) {
@@ -1395,17 +1468,20 @@ function renderCalendarView() {
   for (let day = 1; day <= daysInMonth; day++) {
     const isoDate = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     const dayJournals = journalsByDate.get(isoDate) || [];
-    const hasJournal = dayJournals.length > 0;
+    const hasAnyJournal = dayJournals.length > 0;
+    const hasWorkout = dayJournals.some((j) => j.sessionType !== 'rest');
+    const hasRest = dayJournals.some((j) => j.sessionType === 'rest');
     const isToday = isoDate === todayISO;
     const isSelected = isoDate === selectedDate;
 
-    const firstDayNum = hasJournal
+    const firstDayNum = hasAnyJournal
       ? [...dayJournals].sort((a, b) => a.dayNumber - b.dayNumber)[0].dayNumber
       : null;
 
     const classes = [
       'calendar-day-cell',
-      hasJournal ? 'has-journal' : '',
+      hasWorkout ? 'has-journal' : '',
+      hasRest ? 'has-rest' : '',
       isToday ? 'is-today' : '',
       isSelected ? 'is-selected' : '',
     ]
@@ -1417,12 +1493,12 @@ function renderCalendarView() {
         type="button"
         class="${classes}"
         data-cal-date="${isoDate}"
-        aria-label="${formatDisplayDate(isoDate)}${hasJournal ? `, ${dayJournals.length} jurnal` : ''}"
+        aria-label="${formatDisplayDate(isoDate)}${hasAnyJournal ? `, ${dayJournals.length} jurnal` : ''}"
       >
         <span class="calendar-day-cell__num">${day}</span>
         ${
-          hasJournal
-            ? `<span class="calendar-day-cell__tag">H${firstDayNum}</span>
+          hasAnyJournal
+            ? `<span class="calendar-day-cell__tag">${hasWorkout ? `H${firstDayNum}` : 'Rest'}</span>
                <span class="calendar-day-cell__dot"></span>`
             : ''
         }

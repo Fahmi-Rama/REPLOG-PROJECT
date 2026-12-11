@@ -294,6 +294,21 @@
 
               <div id="form-error-box" class="form-error-box" role="alert" hidden></div>
 
+              <!-- Pilihan Tipe Sesi: Latihan vs Rest Day -->
+              <div class="form-group" style="margin-bottom: 16px;">
+                <label class="form-label">Jenis Aktivitas Hari Ini</label>
+                <div class="session-type-switch" role="group" aria-label="Pilih tipe sesi">
+                  <button type="button" class="session-type-btn is-active" data-session-type="workout">
+                    <i data-lucide="dumbbell"></i>
+                    <span>Sesi Latihan</span>
+                  </button>
+                  <button type="button" class="session-type-btn session-type-btn--rest" data-session-type="rest">
+                    <i data-lucide="moon"></i>
+                    <span>Rest Day (Istirahat)</span>
+                  </button>
+                </div>
+              </div>
+
               <div class="form-grid-2">
                 <div class="form-group">
                   <label for="journal-date" class="form-label">
@@ -435,6 +450,7 @@
                 <option value="all">Semua Mode Set</option>
                 <option value="simple">Simple Mode</option>
                 <option value="detailed">Detailed Mode</option>
+                <option value="rest">Rest Day (Istirahat)</option>
               </select>
 
               <select id="filter-month" class="form-select" aria-label="Filter bulan latihan">

@@ -2286,3 +2286,96 @@ input[type="date"] {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   REST DAY (HARI ISTIRAHAT) STYLING
+   ========================================================================== */
+:root {
+  --rest-blue: #60a5fa;
+  --rest-blue-soft: rgba(96, 165, 250, 0.14);
+  --rest-blue-border: rgba(96, 165, 250, 0.35);
+}
+
+.session-type-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(16, 19, 16, 0.7);
+  border: 1px solid var(--border-glass);
+}
+
+.session-type-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.session-type-btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.session-type-btn.is-active {
+  background: var(--accent-lime-soft);
+  color: var(--accent-lime);
+  border: 1px solid var(--accent-lime-border);
+}
+
+.session-type-btn--rest.is-active {
+  background: var(--rest-blue-soft);
+  color: var(--rest-blue);
+  border: 1px solid var(--rest-blue-border);
+}
+
+/* Tampilan Kartu Jurnal Rest Day */
+.journal-card.is-rest-day {
+  border-color: var(--rest-blue-border);
+  background: linear-gradient(135deg, rgba(96, 165, 250, 0.08), rgba(255, 255, 255, 0.03));
+}
+
+.journal-card.is-rest-day .journal-day-pill {
+  background: var(--rest-blue);
+  color: #0b192c;
+}
+
+.rest-day-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--rest-blue-soft);
+  border: 1px solid var(--rest-blue-border);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.rest-day-banner svg {
+  width: 22px;
+  height: 22px;
+  color: var(--rest-blue);
+  flex-shrink: 0;
+}
+
+/* Penanda Kalender untuk Rest Day */
+.calendar-day-cell.has-rest:not(.has-journal) {
+  background: var(--rest-blue-soft);
+  border-color: var(--rest-blue-border);
+}
+
+.calendar-day-cell.has-rest:not(.has-journal) .calendar-day-cell__tag {
+  color: var(--rest-blue);
+}
+
+.calendar-day-cell.has-rest:not(.has-journal) .calendar-day-cell__dot {
+  background: var(--rest-blue);
+}
