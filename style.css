@@ -2099,6 +2099,182 @@ input[type="date"] {
   }
 }
 
+
+/* ==========================================================================
+   FLOATING REST TIMER
+   ========================================================================== */
+.rest-timer {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 45;
+  border-radius: var(--radius-lg);
+  background: var(--surface-elevated);
+  border: 1px solid var(--accent-lime-border);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  transition: all var(--transition-smooth);
+}
+
+.rest-timer.is-minimized {
+  border-radius: var(--radius-pill);
+}
+
+.rest-timer__pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  color: var(--accent-lime);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.rest-timer__pill svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rest-timer.is-running .rest-timer__pill {
+  background: var(--accent-lime);
+  color: var(--text-on-accent);
+  border-radius: var(--radius-pill);
+}
+
+.rest-timer__body {
+  width: 300px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rest-timer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rest-timer__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  color: var(--accent-lime);
+}
+
+.rest-timer__title svg {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-btn--sm {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.rest-timer__display {
+  position: relative;
+  width: 136px;
+  height: 136px;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+.timer-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.timer-ring__bg {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 7;
+}
+
+.timer-ring__progress {
+  fill: none;
+  stroke: var(--accent-lime);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 326.73;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.35s linear;
+}
+
+.rest-timer__time-wrap {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rest-timer__time {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.rest-timer__status {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.rest-timer__presets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.preset-chip {
+  padding: 6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-glass);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.preset-chip.is-active,
+.preset-chip:hover {
+  background: var(--accent-lime-soft);
+  border-color: var(--accent-lime-border);
+  color: var(--accent-lime);
+}
+
+.rest-timer__controls {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.rest-timer__controls .btn-secondary {
+  padding: 10px;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+  .rest-timer {
+    right: 14px;
+    bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 22px);
+  }
+  .rest-timer:not(.is-minimized) {
+    left: 14px;
+    right: 14px;
+  }
+  .rest-timer__body {
+    width: 100%;
+  }
+}
+
 /* Menghormati pengaturan Reduced Motion pengguna */
 @media (prefers-reduced-motion: reduce) {
   *,

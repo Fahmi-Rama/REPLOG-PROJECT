@@ -348,6 +348,58 @@
                 <span id="btn-submit-text">Simpan Jurnal Hari 1</span>
               </button>
             </div>
+
+                <!-- Floating Rest Timer Widget -->
+              <div id="rest-timer-widget" class="rest-timer glass-panel is-minimized" aria-label="Timer Istirahat">
+                <!-- Tampilan Minimized (Pil Ringkas) -->
+                    <button type="button" id="btn-timer-expand" class="rest-timer__pill">
+                      <i data-lucide="timer"></i>
+                      <span id="timer-pill-text">Rest Timer (01:00)</span>
+                    </button>
+
+                <!-- Tampilan Expanded (Panel Kontrol Penuh) -->
+              <div id="rest-timer-body" class="rest-timer__body" hidden>
+                <div class="rest-timer__header">
+                  <div class="rest-timer__title">
+                    <i data-lucide="timer"></i>
+                    <span>Rest Timer</span>
+                  </div>
+                  <button type="button" id="btn-timer-minimize" class="icon-btn icon-btn--sm" aria-label="Perkecil Timer">
+                    <i data-lucide="chevron-down"></i>
+                  </button>
+                </div>
+
+                <div class="rest-timer__display">
+                  <svg class="timer-ring" viewBox="0 0 120 120">
+                    <circle class="timer-ring__bg" cx="60" cy="60" r="52" />
+                    <circle id="timer-ring-progress" class="timer-ring__progress" cx="60" cy="60" r="52" />
+                  </svg>
+                  <div class="rest-timer__time-wrap">
+                    <span id="timer-display-text" class="rest-timer__time">01:00</span>
+                    <span id="timer-status-label" class="rest-timer__status">Siap</span>
+                  </div>
+                </div>
+
+                <div class="rest-timer__presets">
+                  <button type="button" class="preset-chip" data-timer-preset="30">30d</button>
+                  <button type="button" class="preset-chip is-active" data-timer-preset="60">60d</button>
+                  <button type="button" class="preset-chip" data-timer-preset="90">90d</button>
+                  <button type="button" class="preset-chip" data-timer-preset="120">2m</button>
+                </div>
+
+                <div class="rest-timer__controls">
+                  <button type="button" id="btn-timer-minus" class="btn-secondary" title="Kurangi 15 detik">-15d</button>
+                  <button type="button" id="btn-timer-toggle" class="btn-primary">
+                    <i data-lucide="play"></i>
+                    <span>Mulai</span>
+                  </button>
+                  <button type="button" id="btn-timer-plus" class="btn-secondary" title="Tambah 15 detik">+15d</button>
+                  <button type="button" id="btn-timer-reset" class="icon-btn" title="Reset Timer" aria-label="Reset Timer">
+                    <i data-lucide="rotate-ccw"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
           </form>
         </section>
 

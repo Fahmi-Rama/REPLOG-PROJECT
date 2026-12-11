@@ -78,6 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupCalendarControls();
   setupBackupControls();
   setupConfirmModal();
+  setupRestTimer();
   setupPWAInstallPrompt();
   registerServiceWorker();
 
@@ -2171,4 +2172,225 @@ function escapeHtml(value) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+/* ==========================================================================
+   12. FLOATING REST TIMER (COUNTDOWN + AUDIO + VIBRATION + AUTO-SAVE PRESET)
+   ========================================================================== */
+const TIMER_PREF_KEY = 'replog_timer_pref_v1';
+
+const timerState = {
+  totalSeconds: 60,
+  remainingSeconds: 60,
+  isRunning: false,
+  intervalId: null,
+};
+
+function setupRestTimer() {
+  const widget = document.getElementById('rest-timer-widget');
+  const expandBtn = document.getElementById('btn-timer-expand');
+  const minimizeBtn = document.getElementById('btn-timer-minimize');
+  const bodyEl = document.getElementById('rest-timer-body');
+  const toggleBtn = document.getElementById('btn-timer-toggle');
+  const resetBtn = document.getElementById('btn-timer-reset');
+  const minusBtn = document.getElementById('btn-timer-minus');
+  const plusBtn = document.getElementById('btn-timer-plus');
+
+  if (!widget) return;
+
+  // Muat durasi preset terakhir jika ada di LocalStorage
+  const savedSeconds = Number(localStorage.getItem(TIMER_PREF_KEY));
+  if (savedSeconds && savedSeconds >= 5) {
+    timerState.totalSeconds = savedSeconds;
+    timerState.remainingSeconds = savedSeconds;
+    document.querySelectorAll('[data-timer-preset]').forEach((btn) => {
+      btn.classList.toggle('is-active', Number(btn.dataset.timerPreset) === savedSeconds);
+    });
+  }
+
+  // Buka panel timer penuh
+  if (expandBtn) {
+    expandBtn.addEventListener('click', () => {
+      widget.classList.remove('is-minimized');
+      expandBtn.hidden = true;
+      if (bodyEl) bodyEl.hidden = false;
+    });
+  }
+
+  // Perkecil timer menjadi pil ringkas
+  if (minimizeBtn) {
+    minimizeBtn.addEventListener('click', () => {
+      widget.classList.add('is-minimized');
+      if (bodyEl) bodyEl.hidden = true;
+      if (expandBtn) expandBtn.hidden = false;
+    });
+  }
+
+  // Tombol preset durasi cepat (30d, 60d, 90d, 2m)
+  document.querySelectorAll('[data-timer-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-timer-preset]').forEach((b) => b.classList.remove('is-active'));
+      btn.classList.add('is-active');
+
+      stopRestTimer();
+      const secs = Number(btn.dataset.timerPreset) || 60;
+      timerState.totalSeconds = secs;
+      timerState.remainingSeconds = secs;
+      localStorage.setItem(TIMER_PREF_KEY, String(secs));
+      updateRestTimerUI();
+    });
+  });
+
+  // Tombol Mulai / Jeda
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      if (timerState.isRunning) {
+        stopRestTimer();
+      } else {
+        startRestTimer();
+      }
+    });
+  }
+
+  // Tombol Reset ke durasi awal
+  if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+      stopRestTimer();
+      timerState.remainingSeconds = timerState.totalSeconds;
+      updateRestTimerUI();
+    });
+  }
+
+  // Kurangi 15 detik
+  if (minusBtn) {
+    minusBtn.addEventListener('click', () => {
+      timerState.remainingSeconds = Math.max(5, timerState.remainingSeconds - 15);
+      if (!timerState.isRunning) {
+        timerState.totalSeconds = timerState.remainingSeconds;
+        localStorage.setItem(TIMER_PREF_KEY, String(timerState.totalSeconds));
+      }
+      updateRestTimerUI();
+    });
+  }
+
+  // Tambah 15 detik
+  if (plusBtn) {
+    plusBtn.addEventListener('click', () => {
+      timerState.remainingSeconds += 15;
+      if (timerState.remainingSeconds > timerState.totalSeconds) {
+        timerState.totalSeconds = timerState.remainingSeconds;
+      }
+      if (!timerState.isRunning) {
+        localStorage.setItem(TIMER_PREF_KEY, String(timerState.totalSeconds));
+      }
+      updateRestTimerUI();
+    });
+  }
+
+  updateRestTimerUI();
+}
+
+function startRestTimer() {
+  if (timerState.isRunning) return;
+
+  if (timerState.remainingSeconds <= 0) {
+    timerState.remainingSeconds = timerState.totalSeconds;
+  }
+
+  timerState.isRunning = true;
+  updateRestTimerUI();
+
+  timerState.intervalId = setInterval(() => {
+    timerState.remainingSeconds -= 1;
+
+    if (timerState.remainingSeconds <= 0) {
+      timerState.remainingSeconds = 0;
+      stopRestTimer();
+      triggerTimerFinishedAlert();
+    }
+
+    updateRestTimerUI();
+  }, 1000);
+}
+
+function stopRestTimer() {
+  timerState.isRunning = false;
+  if (timerState.intervalId) {
+    clearInterval(timerState.intervalId);
+    timerState.intervalId = null;
+  }
+  updateRestTimerUI();
+}
+
+function updateRestTimerUI() {
+  const widget = document.getElementById('rest-timer-widget');
+  const displayEl = document.getElementById('timer-display-text');
+  const pillTextEl = document.getElementById('timer-pill-text');
+  const statusEl = document.getElementById('timer-status-label');
+  const toggleBtn = document.getElementById('btn-timer-toggle');
+  const ringEl = document.getElementById('timer-ring-progress');
+
+  const mins = String(Math.floor(timerState.remainingSeconds / 60)).padStart(2, '0');
+  const secs = String(timerState.remainingSeconds % 60).padStart(2, '0');
+  const formatted = `${mins}:${secs}`;
+
+  if (displayEl) displayEl.textContent = formatted;
+  if (pillTextEl) {
+    pillTextEl.textContent = timerState.isRunning
+      ? `Istirahat: ${formatted}`
+      : `Rest Timer (${formatted})`;
+  }
+  if (widget) widget.classList.toggle('is-running', timerState.isRunning);
+
+  if (statusEl) {
+    if (timerState.remainingSeconds === 0) statusEl.textContent = 'Selesai!';
+    else if (timerState.isRunning) statusEl.textContent = 'Berjalan...';
+    else statusEl.textContent = 'Siap';
+  }
+
+  if (toggleBtn) {
+    toggleBtn.innerHTML = timerState.isRunning
+      ? `<i data-lucide="pause"></i><span>Jeda</span>`
+      : `<i data-lucide="play"></i><span>Mulai</span>`;
+  }
+
+  if (ringEl) {
+    const circumference = 326.73; // Keliling lingkaran SVG (2 * PI * 52)
+    const ratio =
+      timerState.totalSeconds > 0 ? timerState.remainingSeconds / timerState.totalSeconds : 0;
+    ringEl.style.strokeDashoffset = circumference * (1 - ratio);
+  }
+
+  refreshLucideIcons();
+}
+
+function triggerTimerFinishedAlert() {
+  showToast('Waktu istirahat selesai! Lanjut ke set berikutnya.', 'success');
+
+  // Getar di HP jika didukung browser
+  if ('vibrate' in navigator) {
+    navigator.vibrate([200, 100, 200]);
+  }
+
+  // Bunyi beep 2 kali menggunakan Web Audio API (tanpa butuh file .mp3 / internet)
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+
+    const ctx = new AudioCtx();
+    [0, 0.22].forEach((delay) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.15, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + 0.18);
+    });
+  } catch (err) {
+    // Abaikan jika perangkat memblokir suara otomatis
+  }
 }
