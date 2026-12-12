@@ -2107,7 +2107,7 @@ input[type="date"] {
   position: fixed;
   right: 24px;
   bottom: 24px;
-  z-index: 45;
+  z-index: 60;
   border-radius: var(--radius-lg);
   background: var(--surface-elevated);
   border: 1px solid var(--accent-lime-border);
@@ -2261,10 +2261,10 @@ input[type="date"] {
   font-size: 0.8rem;
 }
 
-@media (max-width: 768px) {
+ @media (max-width: 768px) {
   .rest-timer {
     right: 14px;
-    bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 22px);
+    bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + 28px);
   }
   .rest-timer:not(.is-minimized) {
     left: 14px;

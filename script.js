@@ -200,40 +200,47 @@ function generateId(prefix = 'id') {
 }
 
 function normalizeJournalRecord(raw, fallbackDayNumber = 1) {
-  const exercises = Array.isArray(raw.exercises)
-    ? raw.exercises.map((ex) => {
-        const mode = ex.setMode === 'detailed' ? 'detailed' : 'simple';
-        const detailedSets =
-          Array.isArray(ex.detailedSets) && ex.detailedSets.length > 0
-            ? ex.detailedSets.map((s) => ({
-                reps: Math.max(0, Number(s.reps) || 0),
-                weight: s.weight !== '' && s.weight !== null && s.weight !== undefined
-                  ? Math.max(0, Number(s.weight) || 0)
-                  : '',
-              }))
-            : [{ reps: 10, weight: '' }];
+  const sessionType = raw.sessionType === 'rest' ? 'rest' : 'workout';
 
-        return {
-          id: ex.id || generateId('ex'),
-          name: String(ex.name || 'Olahraga').trim(),
-          setMode: mode,
-          simpleSets: Math.max(1, Number(ex.simpleSets) || detailedSets.length || 1),
-          simpleReps: Math.max(0, Number(ex.simpleReps) || 0),
-          simpleWeight:
-            ex.simpleWeight !== '' && ex.simpleWeight !== null && ex.simpleWeight !== undefined
-              ? Math.max(0, Number(ex.simpleWeight) || 0)
-              : '',
-          detailedSets,
-          duration: Math.max(0, Number(ex.duration) || 0),
-          distance: Math.max(0, Number(ex.distance) || 0),
-          note: String(ex.note || '').trim(),
-        };
-      })
-    : [];
+  const exercises =
+    sessionType === 'rest'
+      ? []
+      : Array.isArray(raw.exercises)
+      ? raw.exercises.map((ex) => {
+          const mode = ex.setMode === 'detailed' ? 'detailed' : 'simple';
+          const detailedSets =
+            Array.isArray(ex.detailedSets) && ex.detailedSets.length > 0
+              ? ex.detailedSets.map((s) => ({
+                  reps: Math.max(0, Number(s.reps) || 0),
+                  weight:
+                    s.weight !== '' && s.weight !== null && s.weight !== undefined
+                      ? Math.max(0, Number(s.weight) || 0)
+                      : '',
+                }))
+              : [{ reps: 10, weight: '' }];
+
+          return {
+            id: ex.id || generateId('ex'),
+            name: String(ex.name || 'Olahraga').trim(),
+            setMode: mode,
+            simpleSets: Math.max(1, Number(ex.simpleSets) || detailedSets.length || 1),
+            simpleReps: Math.max(0, Number(ex.simpleReps) || 0),
+            simpleWeight:
+              ex.simpleWeight !== '' && ex.simpleWeight !== null && ex.simpleWeight !== undefined
+                ? Math.max(0, Number(ex.simpleWeight) || 0)
+                : '',
+            detailedSets,
+            duration: Math.max(0, Number(ex.duration) || 0),
+            distance: Math.max(0, Number(ex.distance) || 0),
+            note: String(ex.note || '').trim(),
+          };
+        })
+      : [];
 
   return {
     id: raw.id || generateId('jrn'),
     dayNumber: Math.max(1, Number(raw.dayNumber) || fallbackDayNumber),
+    sessionType,
     date: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || ''))
       ? String(raw.date)
       : getTodayISODate(),
@@ -1565,7 +1572,7 @@ function setupStatisticsControls() {
       document.querySelectorAll('[data-chart-period]').forEach((b) => b.classList.remove('is-active'));
       btn.classList.add('is-active');
       appState.chartConfig.period = btn.getAttribute('data-chart-period');
-      r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8();
+      renderStatisticsChart();
     });
   });
 
@@ -1573,7 +1580,7 @@ function setupStatisticsControls() {
   if (metricSelect) {
     metricSelect.addEventListener('change', (e) => {
       appState.chartConfig.metric = e.target.value;
-      r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8();
+      renderStatisticsChart();
     });
   }
 }
@@ -1604,7 +1611,7 @@ function renderStatisticsView() {
 
   renderPeriodSummaries();
   renderExerciseBreakdown();
-  r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8();
+  renderStatisticsChart();
   refreshLucideIcons();
 }
 
@@ -1842,7 +1849,7 @@ function renderDashboardMiniChart() {
   });
 }
 
-function r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8() {
+function renderStatisticsChart() {
   const container = document.getElementById('stats-main-chart-container');
   const subtitleEl = document.getElementById('stats-chart-subtitle');
   if (!container) return;
