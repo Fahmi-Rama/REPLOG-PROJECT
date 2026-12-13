@@ -58,6 +58,7 @@ const appState = {
   charts: {
     dashboard: null,
     statistics: null,
+    activityPattern: null,
   },
   deferredInstallPrompt: null,
 };
@@ -1573,6 +1574,7 @@ function setupStatisticsControls() {
       btn.classList.add('is-active');
       appState.chartConfig.period = btn.getAttribute('data-chart-period');
       renderStatisticsChart();
+      renderWorkoutRestActivityChart();
     });
   });
 
@@ -1581,6 +1583,7 @@ function setupStatisticsControls() {
     metricSelect.addEventListener('change', (e) => {
       appState.chartConfig.metric = e.target.value;
       renderStatisticsChart();
+      renderWorkoutRestActivityChart();
     });
   }
 }
@@ -1612,6 +1615,7 @@ function renderStatisticsView() {
   renderPeriodSummaries();
   renderExerciseBreakdown();
   renderStatisticsChart();
+  renderWorkoutRestActivityChart();
   refreshLucideIcons();
 }
 
@@ -1981,6 +1985,243 @@ function getCommonChartOptions(unitLabel) {
       },
     },
   };
+}
+
+/* ==========================================================================
+   METRIK BARU: WORKOUT & REST ACTIVITY (1 TANGGAL = 1 STATUS AKTIVITAS)
+   ========================================================================== */
+function getDailyActivityStatusMap() {
+  const statusByDate = new Map();
+
+  // Urutkan berdasarkan dayNumber agar jika ada >1 entri pada tanggal yang sama,
+  // status Sesi Latihan ('workout') tetap diprioritaskan dan tidak terhitung ganda.
+  const sorted = [...appState.journals].sort((a, b) => a.dayNumber - b.dayNumber);
+
+  sorted.forEach((journal) => {
+    const dateKey = journal.date;
+    if (!dateKey) return;
+
+    const currentStatus = statusByDate.get(dateKey);
+    const incomingStatus = journal.sessionType === 'rest' ? 'rest' : 'workout';
+
+    if (!currentStatus) {
+      statusByDate.set(dateKey, {
+        status: incomingStatus,
+        dayNumber: journal.dayNumber,
+        date: dateKey,
+        note: journal.note || '',
+      });
+    } else if (currentStatus.status === 'rest' && incomingStatus === 'workout') {
+      statusByDate.set(dateKey, {
+        status: 'workout',
+        dayNumber: journal.dayNumber,
+        date: dateKey,
+        note: journal.note || currentStatus.note,
+      });
+    }
+  });
+
+  return statusByDate;
+}
+
+function buildWorkoutRestDataset(period) {
+  const labels = [];
+  const data = [];
+  const bgColors = [];
+  const hoverColors = [];
+  const metaList = [];
+
+  const statusMap = getDailyActivityStatusMap();
+
+  const pushEntry = (label, entry) => {
+    labels.push(label);
+
+    if (!entry) {
+      // Tidak ada jurnal pada tanggal tersebut -> nilai null agar tidak tampil batang
+      data.push(null);
+      bgColors.push('transparent');
+      hoverColors.push('transparent');
+      metaList.push(null);
+      return;
+    }
+
+    const isWorkout = entry.status === 'workout';
+    data.push(1);
+    bgColors.push(isWorkout ? 'rgba(183, 243, 107, 0.85)' : 'rgba(96, 165, 250, 0.85)');
+    hoverColors.push(isWorkout ? '#B7F36B' : '#60a5fa');
+    metaList.push(entry);
+  };
+
+  if (period === 'weekly') {
+    const today = new Date();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+      const iso = toLocalISODate(d);
+      pushEntry(formatShortDate(iso), statusMap.get(iso) || null);
+    }
+  } else if (period === 'monthly') {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = now.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      pushEntry(`${day}`, statusMap.get(iso) || null);
+    }
+  } else {
+    // Filter 'by-day' (Per Hari): Urutkan tanggal unik dari jurnal yang tercatat
+    const uniqueDates = Array.from(statusMap.keys()).sort((a, b) => a.localeCompare(b));
+    uniqueDates.forEach((iso) => {
+      const entry = statusMap.get(iso);
+      pushEntry(`Hari ${entry.dayNumber}`, entry);
+    });
+  }
+
+  return { labels, data, bgColors, hoverColors, metaList };
+}
+
+function renderWorkoutRestActivityChart() {
+  const container = document.getElementById('stats-activity-chart-container');
+  const subtitleEl = document.getElementById('activity-pattern-subtitle');
+  if (!container) return;
+
+  const { period } = appState.chartConfig;
+
+  const periodDescriptions = {
+    weekly: 'Pola status aktivitas harian dalam 7 hari terakhir',
+    monthly: 'Pola status aktivitas harian sepanjang bulan berjalan',
+    'by-day': 'Pola status aktivitas per tanggal unik yang tercatat',
+  };
+
+  if (subtitleEl) {
+    subtitleEl.textContent = periodDescriptions[period] || periodDescriptions.weekly;
+  }
+
+  if (appState.journals.length === 0) {
+    if (appState.charts.activityPattern) {
+      appState.charts.activityPattern.destroy();
+      appState.charts.activityPattern = null;
+    }
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state__icon"><i data-lucide="calendar-check"></i></div>
+        <h3 class="empty-state__title">Belum Ada Pola Aktivitas</h3>
+        <p class="empty-state__text">
+          Catat Sesi Latihan atau Rest Day untuk melihat pola aktivitas harianmu di sini.
+        </p>
+      </div>
+    `;
+    refreshLucideIcons();
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="chart-canvas-wrapper chart-canvas-wrapper--activity">
+      <canvas id="statistics-activity-canvas"></canvas>
+    </div>
+  `;
+
+  const canvas = document.getElementById('statistics-activity-canvas');
+  if (!canvas || typeof window.Chart === 'undefined') return;
+
+  if (appState.charts.activityPattern) {
+    appState.charts.activityPattern.destroy();
+  }
+
+  const { labels, data, bgColors, hoverColors, metaList } = buildWorkoutRestDataset(period);
+
+  appState.charts.activityPattern = new window.Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Status Aktivitas',
+          data,
+          backgroundColor: bgColors,
+          hoverBackgroundColor: hoverColors,
+          borderRadius: 8,
+          borderSkipped: false,
+          maxBarThickness: 34,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: {
+        duration: 450,
+        easing: 'easeOutQuart',
+      },
+      plugins: {
+        legend: {
+          display: false,
+        },
+        tooltip: {
+          backgroundColor: 'rgba(16, 19, 16, 0.94)',
+          titleColor: '#F5F7F2',
+          bodyColor: '#F5F7F2',
+          borderColor: 'rgba(255, 255, 255, 0.16)',
+          borderWidth: 1,
+          padding: 11,
+          displayColors: true,
+          filter: (tooltipItem) => metaList[tooltipItem.dataIndex] !== null,
+          callbacks: {
+            title: (items) => {
+              if (!items.length) return '';
+              const meta = metaList[items[0].dataIndex];
+              return meta ? `${formatDisplayDate(meta.date)} (Hari ${meta.dayNumber})` : '';
+            },
+            label: (ctx) => {
+              const meta = metaList[ctx.dataIndex];
+              if (!meta) return '';
+              return meta.status === 'workout' ? ' Status: Workout' : ' Status: Rest Day';
+            },
+            labelColor: (ctx) => {
+              const meta = metaList[ctx.dataIndex];
+              const color = meta && meta.status === 'rest' ? '#60a5fa' : '#B7F36B';
+              return {
+                borderColor: color,
+                backgroundColor: color,
+                borderRadius: 3,
+              };
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: {
+            display: false,
+          },
+          ticks: {
+            color: '#929A90',
+            font: {
+              family: "'DM Sans', sans-serif",
+              size: 11,
+            },
+          },
+        },
+        y: {
+          min: 0,
+          max: 1.25,
+          grid: {
+            color: 'rgba(255, 255, 255, 0.05)',
+          },
+          ticks: {
+            stepSize: 1,
+            color: '#929A90',
+            font: {
+              family: "'DM Sans', sans-serif",
+              size: 11,
+            },
+            callback: (val) => (val === 1 ? 'Tercatat' : ''),
+          },
+        },
+      },
+    },
+  });
 }
 
 /* ==========================================================================
