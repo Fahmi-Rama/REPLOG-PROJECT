@@ -280,10 +280,10 @@ function renderDashboardMiniChart() {
         {
           label: 'Total Repetisi',
           data: values,
-          backgroundColor: 'rgba(183, 243, 107, 0.78)',
-          hoverBackgroundColor: '#B7F36B',
-          borderRadius: 8,
-          maxBarThickness: 32,
+          backgroundColor: 'rgba(99, 102, 241, 0.85)',
+          hoverBackgroundColor: '#4F46E5',
+          borderRadius: 6,
+          maxBarThickness: 28,
         },
       ],
     },
@@ -357,15 +357,15 @@ function renderStatisticsChart() {
           label: metricNames[metric],
           data: values,
           backgroundColor:
-            chartType === 'line' ? 'rgba(183, 243, 107, 0.16)' : 'rgba(183, 243, 107, 0.8)',
-          borderColor: '#B7F36B',
+            chartType === 'line' ? 'rgba(99, 102, 241, 0.14)' : 'rgba(99, 102, 241, 0.85)',
+          borderColor: '#6366F1',
           borderWidth: chartType === 'line' ? 2.5 : 0,
-          pointBackgroundColor: '#B7F36B',
+          pointBackgroundColor: '#4F46E5',
           pointRadius: chartType === 'line' ? 4 : 0,
           fill: chartType === 'line',
           tension: 0.35,
-          borderRadius: 8,
-          maxBarThickness: 36,
+          borderRadius: 6,
+          maxBarThickness: 32,
         },
       ],
     },
@@ -382,10 +382,10 @@ function getCommonChartOptions(unitLabel) {
         display: false,
       },
       tooltip: {
-        backgroundColor: 'rgba(16, 19, 16, 0.94)',
-        titleColor: '#F5F7F2',
-        bodyColor: '#B7F36B',
-        borderColor: 'rgba(183, 243, 107, 0.35)',
+        backgroundColor: '#111827',
+        titleColor: '#FFFFFF',
+        bodyColor: '#E0E7FF',
+        borderColor: 'rgba(99, 102, 241, 0.4)',
         borderWidth: 1,
         padding: 10,
         displayColors: false,
@@ -400,7 +400,7 @@ function getCommonChartOptions(unitLabel) {
           display: false,
         },
         ticks: {
-          color: '#929A90',
+          color: '#4B5563',
           font: {
             family: "'DM Sans', sans-serif",
             size: 11,
@@ -410,13 +410,13 @@ function getCommonChartOptions(unitLabel) {
       y: {
         beginAtZero: true,
         grid: {
-          color: 'rgba(255, 255, 255, 0.06)',
+          color: 'rgba(17, 24, 39, 0.06)',
         },
         ticks: {
-          color: '#929A90',
+          color: '#4B5563',
           precision: 0,
           font: {
-            family: "'DM Sans', sans-serif",
+            family: "'IBM Plex Mono', monospace",
             size: 11,
           },
         },
@@ -485,8 +485,8 @@ function buildWorkoutRestDataset(period) {
 
     const isWorkout = entry.status === 'workout';
     data.push(1);
-    bgColors.push(isWorkout ? 'rgba(183, 243, 107, 0.85)' : 'rgba(96, 165, 250, 0.85)');
-    hoverColors.push(isWorkout ? '#B7F36B' : '#60a5fa');
+    bgColors.push(isWorkout ? 'rgba(20, 184, 166, 0.85)' : 'rgba(245, 158, 11, 0.85)');
+    hoverColors.push(isWorkout ? '#0D9488' : '#D97706');
     metaList.push(entry);
   };
 
@@ -597,9 +597,9 @@ function r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8() {
           display: false,
         },
         tooltip: {
-          backgroundColor: 'rgba(16, 19, 16, 0.94)',
-          titleColor: '#F5F7F2',
-          bodyColor: '#F5F7F2',
+          backgroundColor: '#111827',
+          titleColor: '#FFFFFF',
+          bodyColor: '#F3F4F6',
           borderColor: 'rgba(255, 255, 255, 0.16)',
           borderWidth: 1,
           padding: 11,
@@ -618,7 +618,7 @@ function r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8() {
             },
             labelColor: (ctx) => {
               const meta = metaList[ctx.dataIndex];
-              const color = meta && meta.status === 'rest' ? '#60a5fa' : '#B7F36B';
+              const color = meta && meta.status === 'rest' ? '#F59E0B' : '#14B8A6';
               return {
                 borderColor: color,
                 backgroundColor: color,
@@ -634,7 +634,7 @@ function r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8() {
             display: false,
           },
           ticks: {
-            color: '#929A90',
+            color: '#4B5563',
             font: {
               family: "'DM Sans', sans-serif",
               size: 11,
@@ -645,11 +645,11 @@ function r9yMnTm4NSzvG9rrwjM2ec8xZgh1cafXH8() {
           min: 0,
           max: 1.25,
           grid: {
-            color: 'rgba(255, 255, 255, 0.05)',
+            color: 'rgba(17, 24, 39, 0.06)',
           },
           ticks: {
             stepSize: 1,
-            color: '#929A90',
+            color: '#4B5563',
             font: {
               family: "'DM Sans', sans-serif",
               size: 11,
