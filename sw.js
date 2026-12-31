@@ -3,7 +3,7 @@
  * Menyimpan aset inti aplikasi ke Cache Storage agar dapat berjalan offline.
  */
 
-const CACHE_NAME = 'replog-static-v8';
+const CACHE_NAME = 'replog-static-v9';
 
 const CORE_ASSETS = [
   './',

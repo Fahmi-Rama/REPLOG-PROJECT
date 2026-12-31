@@ -603,6 +603,7 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-width: 0;
   padding: 7px 12px;
   border-radius: var(--radius-sm);
   background: var(--surface-subtle);
@@ -617,6 +618,14 @@ code {
   width: 15px;
   height: 15px;
   color: var(--primary-strong);
+  flex-shrink: 0;
+}
+
+.date-pill span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mobile-only-btn {
@@ -1977,25 +1986,41 @@ code {
   }
 
   .top-header {
+    gap: 12px;
     padding: 10px 12px;
     margin-bottom: 12px;
   }
 
+  .header__left {
+    flex: 0 0 auto;
+    gap: 8px;
+  }
+
   .mobile-brand {
     display: flex;
+    flex-shrink: 0;
   }
 
   .page-heading {
     display: none;
   }
 
+  .header__right {
+    flex: 1 1 0%;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
   .date-pill {
+    max-width: 100%;
     font-size: 11px;
     padding: 6px 10px;
   }
 
   .mobile-only-btn {
     display: grid;
+    flex-shrink: 0;
     min-width: 44px;
     min-height: 44px;
   }
