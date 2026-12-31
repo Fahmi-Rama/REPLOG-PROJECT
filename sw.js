@@ -1,9 +1,9 @@
 /**
- * REPLOG — Service Worker (Tahap 6)
+ * REPLOG: Service Worker (Tahap 6)
  * Menyimpan aset inti aplikasi ke Cache Storage agar dapat berjalan offline.
  */
 
-const CACHE_NAME = 'replog-static-v7';
+const CACHE_NAME = 'replog-static-v8';
 
 const CORE_ASSETS = [
   './',

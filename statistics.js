@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * REPLOG — Statistics View & Chart.js Module
+ * REPLOG: Statistics View & Chart.js Module
  * Menangani ringkasan statistik, rincian gerakan, dan seluruh visualisasi grafik
  * ============================================================================
  */
@@ -324,7 +324,7 @@ function renderStatisticsChart() {
         <div class="empty-state__icon"><i data-lucide="line-chart"></i></div>
         <h3 class="empty-state__title">Belum Ada Grafik Progres</h3>
         <p class="empty-state__text">
-          Catat minimal satu jurnal latihan untuk melihat visualisasi grafik progresmu.
+          Catat minimal satu sesi latihan untuk melihat grafik progres.
         </p>
       </div>
     `;

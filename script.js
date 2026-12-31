@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * REPLOG — Personal Workout Journal
+ * REPLOG: Personal Workout Journal
  * Tahap 6: Final Polish, PWA Offline Support, CRUD, Charts, Calendar, & Backup
  * ============================================================================
  */
@@ -10,27 +10,27 @@ const STORAGE_KEY = 'replog_journals_v1';
 const VIEW_METADATA = {
   dashboard: {
     title: 'Dashboard',
-    subtitle: 'Ringkasan progres latihan pribadimu',
+    subtitle: 'Ringkasan sesi latihanmu',
   },
   'add-journal': {
     title: 'Catat Latihan',
-    subtitle: 'Rekam sesi olahraga dan progres set secara manual',
+    subtitle: 'Catat gerakan, set, repetisi, dan durasi latihan',
   },
   'my-journal': {
     title: 'Jurnal Saya',
-    subtitle: 'Riwayat lengkap seluruh sesi latihan dari Hari 1',
+    subtitle: 'Semua catatan latihanmu dari Hari 1',
   },
   calendar: {
     title: 'Kalender Latihan',
-    subtitle: 'Pantau konsistensi jadwal latihanmu setiap bulan',
+    subtitle: 'Lihat jadwal latihan dan hari istirahat per bulan',
   },
   statistics: {
     title: 'Statistik Latihan',
-    subtitle: 'Analisis grafik mingguan, bulanan, dan progres gerakan',
+    subtitle: 'Grafik progres mingguan, bulanan, dan per gerakan',
   },
   'data-management': {
     title: 'Data & Backup',
-    subtitle: 'Kelola penyimpanan lokal, export, dan import data JSON',
+    subtitle: 'Atur penyimpanan lokal, export, dan import file JSON',
   },
 };
 
@@ -124,7 +124,7 @@ function setupPWAInstallPrompt() {
     appState.deferredInstallPrompt.prompt();
     const { outcome } = await appState.deferredInstallPrompt.userChoice;
     if (outcome === 'accepted') {
-      showToast('REPLOG berhasil dipasang ke perangkat!', 'success');
+      showToast('REPLOG terpasang di perangkat.', 'success');
     }
     appState.deferredInstallPrompt = null;
     if (sidebarBtn) sidebarBtn.hidden = true;
@@ -878,7 +878,7 @@ function handleJournalSubmit(event) {
       const updatedDay = existing.dayNumber;
       resetJournalFormState();
       refreshAllViews();
-      showToast(`Jurnal Hari ${updatedDay} berhasil diperbarui!`, 'success');
+      showToast(`Jurnal Hari ${updatedDay} diperbarui.`, 'success');
       navigateTo('my-journal');
     }
   } else {
@@ -1020,7 +1020,7 @@ function renderDashboard() {
     if (elLastMeta) elLastMeta.textContent = formatDisplayDate(latest.date);
   } else {
     if (elLast) elLast.textContent = 'Belum Ada';
-    if (elLastMeta) elLastMeta.textContent = 'Mulai catatan pertamamu';
+    if (elLastMeta) elLastMeta.textContent = 'Belum ada catatan';
   }
 
   // Render 2 jurnal terbaru
@@ -1032,7 +1032,7 @@ function renderDashboard() {
           <div class="empty-state__icon"><i data-lucide="clipboard-list"></i></div>
           <h3 class="empty-state__title">Belum Ada Catatan Latihan</h3>
           <p class="empty-state__text">
-            Mulai jurnal pertamamu untuk mencatat gerakan, jumlah set, repetisi, dan progres harianmu.
+            Catat gerakan, set, repetisi, dan durasi latihan pertamamu.
           </p>
           <button type="button" class="btn-primary" data-nav="add-journal">
             <i data-lucide="plus"></i>
@@ -1325,7 +1325,7 @@ function renderMyJournalView() {
           <div class="empty-state__icon"><i data-lucide="book-open"></i></div>
           <h3 class="empty-state__title">Jurnal Masih Kosong</h3>
           <p class="empty-state__text">
-            Belum ada catatan olahraga yang tersimpan. Klik tombol di bawah untuk mencatat Hari 1.
+            Belum ada catatan latihan. Tekan tombol di bawah untuk mulai Hari 1.
           </p>
           <button type="button" class="btn-primary" data-nav="add-journal">
             <i data-lucide="plus"></i>
@@ -1341,7 +1341,7 @@ function renderMyJournalView() {
           <div class="empty-state__icon"><i data-lucide="search-x"></i></div>
           <h3 class="empty-state__title">Tidak Ditemukan</h3>
           <p class="empty-state__text">
-            Tidak ada jurnal yang cocok dengan kata kunci atau filter yang dipilih.
+            Tidak ada jurnal yang sesuai dengan pencarian atau filter ini.
           </p>
         </div>
       </div>
@@ -1361,8 +1361,8 @@ function promptDeleteJournal(journalId) {
     title: `Hapus Jurnal Hari ${target.dayNumber}?`,
     description: `Catatan latihan tanggal ${formatDisplayDate(
       target.date
-    )} akan dihapus secara permanen dari penyimpanan lokal.`,
-    confirmText: 'Ya, Hapus',
+    )} akan dihapus permanen dari browser ini.`,
+    confirmText: 'Hapus',
     isDanger: true,
     onConfirm: () => {
       appState.journals = appState.journals.filter((j) => j.id !== journalId);
@@ -1666,7 +1666,7 @@ function handleImportJSONFile(event) {
         openConfirmModal({
           title: 'Timpa Seluruh Data Saat Ini?',
           description: `Data saat ini (${appState.journals.length} jurnal) akan diganti sepenuhnya dengan ${rawList.length} jurnal dari file backup.`,
-          confirmText: 'Ya, Restore Penuh',
+          confirmText: 'Timpa Data',
           isDanger: false,
           onConfirm: () => applyImportedData(rawList, 'replace'),
         });
@@ -1688,7 +1688,7 @@ function applyImportedData(rawList, mode) {
     saveJournalsToStorage();
     resetJournalFormState();
     refreshAllViews();
-    showToast(`Restore berhasil: ${appState.journals.length} jurnal dimuat.`, 'success');
+    showToast(`Data dipulihkan: ${appState.journals.length} jurnal dimuat.`, 'success');
     return;
   }
 
@@ -1717,7 +1717,7 @@ function applyImportedData(rawList, mode) {
   saveJournalsToStorage();
   resetJournalFormState();
   refreshAllViews();
-  showToast(`${addedCount} jurnal berhasil digabungkan!`, 'success');
+  showToast(`${addedCount} jurnal digabungkan.`, 'success');
 }
 
 /* ==========================================================================
@@ -1753,7 +1753,7 @@ function setupConfirmModal() {
   });
 }
 
-function openConfirmModal({ title, description, confirmText = 'Ya, Lanjutkan', isDanger = true, onConfirm }) {
+function openConfirmModal({ title, description, confirmText = 'Lanjutkan', isDanger = true, onConfirm }) {
   const modal = document.getElementById('confirm-modal');
   const titleEl = document.getElementById('confirm-modal-title');
   const descEl = document.getElementById('confirm-modal-desc');

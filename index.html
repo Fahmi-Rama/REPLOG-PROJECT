@@ -54,12 +54,12 @@
       </div>
       <h2 id="confirm-modal-title" class="modal-card__title">Konfirmasi</h2>
       <p id="confirm-modal-desc" class="modal-card__desc">
-        Apakah kamu yakin ingin melanjutkan tindakan ini?
+        Lanjutkan tindakan ini?
       </p>
       <div class="modal-card__actions">
         <button type="button" id="btn-cancel-modal" class="btn-secondary">Batal</button>
         <button type="button" id="btn-confirm-modal" class="btn-danger">
-          <span>Ya, Lanjutkan</span>
+          <span>Lanjutkan</span>
         </button>
       </div>
     </div>
@@ -142,7 +142,7 @@
           <div class="page-heading">
             <h1 id="page-title" class="page-heading__title">Dashboard</h1>
             <p id="page-subtitle" class="page-heading__subtitle">
-              Ringkasan progres latihan pribadimu
+              Ringkasan sesi latihanmu
             </p>
           </div>
         </div>
@@ -180,7 +180,7 @@
               <div class="stat-card__value">
                 <span id="dash-total-days">0</span> <span class="stat-card__unit">Hari</span>
               </div>
-              <p class="stat-card__meta">Konsistensi sesi latihan tercatat</p>
+              <p class="stat-card__meta">Total hari kamu berlatih</p>
             </article>
 
             <article class="stat-card glass-panel">
@@ -193,7 +193,7 @@
               <div class="stat-card__value">
                 <span id="dash-total-exercises">0</span> <span class="stat-card__unit">Sesi</span>
               </div>
-              <p class="stat-card__meta">Akumulasi aktivitas olahraga</p>
+              <p class="stat-card__meta">Total sesi olahraga tercatat</p>
             </article>
 
             <article class="stat-card glass-panel">
@@ -206,7 +206,7 @@
               <div class="stat-card__value">
                 <span id="dash-total-duration">0</span> <span class="stat-card__unit">Mnt</span>
               </div>
-              <p class="stat-card__meta">Total waktu aktif berolahraga</p>
+              <p class="stat-card__meta">Total durasi latihan</p>
             </article>
 
             <article class="stat-card glass-panel">
@@ -219,7 +219,7 @@
               <div id="dash-last-journal" class="stat-card__value stat-card__value--sm">
                 Belum Ada
               </div>
-              <p id="dash-last-journal-meta" class="stat-card__meta">Mulai catatan pertamamu</p>
+              <p id="dash-last-journal-meta" class="stat-card__meta">Belum ada catatan</p>
             </article>
           </div>
 
@@ -264,7 +264,7 @@
                 <i data-lucide="pencil"></i>
                 <div>
                   <strong id="edit-banner-title">Mengedit Jurnal</strong>
-                  <span>Kamu sedang memperbarui catatan latihan tanpa mengubah nomor harinya.</span>
+                  <span>Nomor hari tetap sama saat kamu memperbarui catatan ini.</span>
                 </div>
               </div>
               <button type="button" id="btn-cancel-edit" class="btn-secondary">
@@ -283,7 +283,7 @@
                   </div>
                 </div>
                 <p class="day-badge-box__hint">
-                  Nomor hari otomatis berdasarkan urutan jurnal dibuat dan tetap konsisten meski tanggal diedit.
+                  Nomor hari dihitung dari urutan catatan dan tidak berubah walau tanggal diedit.
                 </p>
               </div>
 
@@ -327,7 +327,7 @@
                     id="journal-note"
                     name="journalNote"
                     class="form-input"
-                    placeholder="Contoh: Latihan pagi di rumah, fokus tubuh bagian atas"
+                    placeholder="Contoh: latihan pagi di rumah, fokus dada dan bahu"
                   />
                 </div>
               </div>
@@ -337,7 +337,7 @@
               <div>
                 <h2 class="exercises-toolbar__title">Daftar Aktivitas Olahraga</h2>
                 <p class="exercises-toolbar__subtitle">
-                  Tambahkan satu atau lebih jenis olahraga dalam sesi latihan ini
+                  Tambahkan gerakan yang kamu lakukan di sesi ini
                 </p>
               </div>
               <button type="button" id="btn-add-exercise" class="btn-secondary">
@@ -367,7 +367,7 @@
             <div>
               <h2 class="section-card__title">Riwayat Jurnal Latihan</h2>
               <p class="section-card__desc">
-                Menampilkan <span id="journal-count-label">0 jurnal</span> tersimpan secara lokal
+                <span id="journal-count-label">0 jurnal</span> tersimpan di perangkat ini
               </p>
             </div>
             <button type="button" class="btn-primary" data-nav="add-journal">
@@ -401,8 +401,8 @@
               </select>
 
               <select id="filter-sort" class="form-select" aria-label="Urutkan jurnal">
-                <option value="asc">Urutan: Hari 1 → Terbaru</option>
-                <option value="desc">Urutan: Terbaru → Hari 1</option>
+                <option value="asc">Urutan: Hari 1 ke Terbaru</option>
+                <option value="desc">Urutan: Terbaru ke Hari 1</option>
               </select>
 
               <button type="button" id="btn-clear-filters" class="btn-secondary btn-clear-filter" hidden>
@@ -669,7 +669,7 @@
               <div class="section-card__header">
                 <div>
                   <h2 class="section-card__title">Rincian Per Jenis Olahraga</h2>
-                  <p class="section-card__desc">Akumulasi performa setiap gerakan yang dicatat</p>
+                  <p class="section-card__desc">Total sesi dan volume per gerakan</p>
                 </div>
               </div>
 
@@ -706,9 +706,9 @@
                 <i data-lucide="smartphone"></i>
               </div>
               <div>
-                <h3 class="section-card__title">Install REPLOG di Perangkat Ini</h3>
+                <h3 class="section-card__title">Pasang REPLOG di Perangkat Ini</h3>
                 <p class="section-card__desc">
-                  Pasang ke layar utama untuk akses cepat layar penuh dan dukungan offline.
+                  Tambahkan ke layar utama supaya bisa dibuka langsung dan dipakai offline.
                 </p>
               </div>
             </div>
@@ -725,7 +725,7 @@
               </div>
               <h3 class="section-card__title">Export Data ke JSON</h3>
               <p class="section-card__desc">
-                Unduh seluruh riwayat jurnal latihanmu ke dalam satu file <code>.json</code>. Simpan file ini sebagai cadangan atau untuk dipindahkan ke perangkat lain.
+                Simpan semua catatan latihanmu ke satu file <code>.json</code> sebagai cadangan atau untuk dipindahkan ke perangkat lain.
               </p>
 
               <div class="backup-card__footer">
@@ -742,7 +742,7 @@
               </div>
               <h3 class="section-card__title">Import Data dari JSON</h3>
               <p class="section-card__desc">
-                Pulihkan catatan latihan dari file backup <code>.json</code> REPLOG milikmu.
+                Masukkan kembali catatan latihan dari file backup <code>.json</code> REPLOG.
               </p>
 
               <div class="form-group">
@@ -773,7 +773,7 @@
             <div>
               <h3 class="section-card__title">Reset Penyimpanan Lokal</h3>
               <p class="section-card__desc">
-                Menghapus seluruh jurnal dari browser ini dan mengembalikan penomoran ke <strong>Hari 1</strong>. Pastikan kamu sudah melakukan Export terlebih dahulu.
+                Hapus semua jurnal di browser ini dan mulai ulang dari <strong>Hari 1</strong>. Export data lebih dulu jika masih diperlukan.
               </p>
             </div>
             <button type="button" id="btn-reset-all-data" class="btn-danger-ghost">
